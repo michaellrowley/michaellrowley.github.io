@@ -1382,15 +1382,24 @@ body.post-page::before, .post-kicker, .post-progress-rail,
 }
 .post-content .block-code {
     padding: .75rem;
-    background: #242424;
+    background: #f5f5f5;
     border: 1px solid var(--article-line) !important;
 }
-.post-content .block-code code { color: #f0f0f0; }
+.post-content .block-code :is(code, span, b, div) { color: var(--article-ink) !important; }
+.post-content .block-code a { color: var(--article-lime) !important; text-decoration: underline !important; }
+.post-content .block-code .language-tag { color: white !important; }
+.post-content .gist, .post-content .gist * {
+    background: #f5f5f5 !important;
+    color: var(--article-ink) !important;
+}
+.post-content .gist a { color: var(--article-lime) !important; }
+.post-content .bft-visual, .post-content img { background: #f5f5f5 !important; }
 .post-content #linear-eg-plot {
     min-height: 0;
-    background: #242424;
-    color: #f0f0f0;
+    background: #f5f5f5;
+    color: var(--article-ink);
 }
+.post-content #linear-eg-plot circle { fill: #003e9b; }
 .post-content #linear-eg-plot svg { width: 100%; max-width: 600px; }
 .post-content .language-tag { color: white; }
 .post-content table.normal :is(th, td) {
