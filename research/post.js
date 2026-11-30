@@ -171,7 +171,7 @@
                 const end = lines.findIndex((entry, position) => position > index && entry.trim() === '}');
                 if (end === -1) throw new Error('Unclosed multiline code block.');
                 const code = lines.slice(index + 1, end).join('\n').replace(/\\([&%#_{}$])/g, '$1');
-                output.push(`<pre class="code block-code"><code>${escapeHtml(code)}</code></pre>`);
+                output.push(`<div class="code block-code"><span class="language-tag">Assembly</span><hr><code>${escapeHtml(code)}</code></div>`);
                 index = end + 1;
                 continue;
             }
@@ -377,6 +377,48 @@
         updateProgress();
     };
 
+    const highlightCodeBlocks = (article) => {
+        const keywords = {
+            rust: 'fn|self|let|mut|pub|async|await|impl|return',
+            assembly: 'RN|AREA|ENTRY|EXPORT|MOV|SUB|MUL|ADR|ADD|LDR|CMP|BEQ|B|DCD|END|LEA|STOSQ|REP|PUSH|POP|CALL|RET|JMP|XOR|TEST',
+            snort: 'preprocessor|reputation|memcap|priority|whitelist|blacklist|nested_ip|inner',
+            'dns-request': 'IN|A|AAAA|NS|CNAME|QUERY',
+            'dns-response': 'IN|A|AAAA|NS|CNAME|ANSWER|AUTHORITY',
+            'http-request': 'GET|POST|HEAD|Host|User-Agent|Accept|Connection',
+            'imports listing': 'null'
+        };
+        for (const block of article.querySelectorAll('.block-code')) {
+            const language = block.querySelector('.language-tag')?.textContent.trim().toLowerCase();
+            if (!language || !Object.hasOwn(keywords, language)) continue;
+            const comments = language === 'assembly' || language.startsWith('dns') ? ';[^\\n]*|' : '';
+            const tokens = new RegExp(`(?<comment>${comments}\\/\\/[^\\n]*)|(?<literal>"[^"\\n]*"|\\$[A-Z_]+|#?-?\\b(?:0x[\\da-f]+|\\d+)\\b)|(?<keyword>\\b(?:${keywords[language]})\\b)`, 'gi');
+            for (const code of block.querySelectorAll('code')) {
+                const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+                const nodes = [];
+                while (walker.nextNode()) {
+                    if (walker.currentNode.parentElement.closest('code') === code) nodes.push(walker.currentNode);
+                }
+                for (const node of nodes) {
+                    const text = node.data;
+                    const fragment = document.createDocumentFragment();
+                    let end = 0;
+                    for (const match of text.matchAll(tokens)) {
+                        fragment.append(text.slice(end, match.index));
+                        const token = document.createElement('span');
+                        token.className = `syntax-${Object.keys(match.groups).find((key) => match.groups[key] !== undefined)}`;
+                        token.textContent = match[0];
+                        fragment.append(token);
+                        end = match.index + match[0].length;
+                    }
+                    if (end) {
+                        fragment.append(text.slice(end));
+                        node.replaceWith(fragment);
+                    }
+                }
+            }
+        }
+    };
+
     const render = async () => {
         try {
             const response = await fetch(new URL(sourcePath, window.location.href));
@@ -389,6 +431,7 @@
 
             const article = shell.querySelector('.post-content');
             article.innerHTML = renderTeX(source);
+            highlightCodeBlocks(article);
             const readingTime = Math.max(1, Math.round(article.textContent.trim().split(/\s+/).length / 220));
             shell.querySelector('.post-reading-time').textContent = `${readingTime} min read`;
             buildTableOfContents(article, shell.querySelector('.post-toc'));
