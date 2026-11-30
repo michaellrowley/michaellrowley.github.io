@@ -128,6 +128,30 @@
         return { html: `<${tag}>${items.map((item) => `<li>${item.join('')}</li>`).join('')}</${tag}>`, end: index };
     };
 
+    const renderTimingPlot = (source) => {
+        const samples = [...source.matchAll(/"Elements matched": (\d+), "Return time": (\d+)/g)]
+            .map(([, matched, time]) => [Number(matched), Number(time)]);
+        if (!samples.length) throw new Error('Timing plot has no samples.');
+        const maxMatched = Math.max(1, ...samples.map(([matched]) => matched));
+        const maxTime = Math.ceil(Math.max(...samples.map(([, time]) => time)) / 5000000) * 5000000;
+        const x = (matched) => 64 + matched / maxMatched * 518;
+        const y = (time) => 242 - time / maxTime * 220;
+        const ticks = Array.from({ length: maxMatched + 1 }, (_, matched) =>
+            `<text x="${x(matched)}" y="260" text-anchor="middle">${matched}</text>`);
+        const grid = Array.from({ length: 5 }, (_, index) => {
+            const time = maxTime * index / 4;
+            return `<path d="M64 ${y(time)}H582" stroke="currentColor" opacity=".2"/><text x="58" y="${y(time) + 4}" text-anchor="end">${time / 1000000}M</text>`;
+        });
+        const dots = samples.map(([matched, time]) =>
+            `<circle cx="${x(matched)}" cy="${y(time)}" r="3" opacity=".3"/>`);
+        return `<div id="linear-eg-plot"><svg viewBox="0 0 600 290" role="img" aria-label="Scatter plot of return time by elements matched" fill="currentColor" font-size="12">
+            ${grid.join('')}${ticks.join('')}
+            <text x="64" y="14">Return time (clock ticks)</text>
+            <text x="323" y="283" text-anchor="middle">Elements matched</text>
+            <g fill="#78b8ff">${dots.join('')}</g>
+        </svg></div>`;
+    };
+
     const renderTeX = (source) => {
         const lines = source.split(/\r?\n/);
         const output = [];
@@ -142,6 +166,14 @@
         while (index < lines.length) {
             const line = lines[index];
             const trimmed = line.trim();
+            if (trimmed === '<!-- OBSERVABLE START -->') {
+                flushParagraph();
+                const end = lines.findIndex((entry, position) => position > index && entry.trim() === '<!-- OBSERVABLE END -->');
+                if (end === -1) throw new Error('Timing plot is missing its end marker.');
+                output.push(renderTimingPlot(lines.slice(index + 1, end).join('\n')));
+                index = end + 1;
+                continue;
+            }
             if (!trimmed || /^\\(title|description|subtitle)\{/.test(trimmed)) {
                 flushParagraph();
                 index += 1;
@@ -240,11 +272,11 @@
         [...oldScript.attributes].forEach((attribute) => script.setAttribute(attribute.name, attribute.value));
         script.textContent = oldScript.textContent;
 
-        const isDocumentWritingEmbed = oldScript.src && /gist\.github\.com/.test(oldScript.src);
+        const isDocumentWritingEmbed = oldScript.src && new URL(oldScript.src).hostname === 'gist.github.com';
         let originalWrite;
         if (isDocumentWritingEmbed) {
             originalWrite = document.write;
-            document.write = (markup) => anchor.insertAdjacentHTML('beforebegin', markup);
+            document.write = (markup) => script.insertAdjacentHTML('beforebegin', markup);
         }
 
         if (script.src) {
@@ -254,6 +286,12 @@
             };
             script.onerror = () => {
                 if (originalWrite) document.write = originalWrite;
+                if (isDocumentWritingEmbed) {
+                    const link = document.createElement('a');
+                    link.href = script.src.replace(/\.js(?=$|\?)/, '');
+                    link.textContent = 'Open code example on GitHub (embed failed to load)';
+                    script.before(link);
+                }
                 resolve();
             };
         } else {

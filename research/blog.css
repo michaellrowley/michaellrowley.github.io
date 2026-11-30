@@ -1386,6 +1386,12 @@ body.post-page::before, .post-kicker, .post-progress-rail,
     border: 1px solid var(--article-line) !important;
 }
 .post-content .block-code code { color: #f0f0f0; }
+.post-content #linear-eg-plot {
+    min-height: 0;
+    background: #242424;
+    color: #f0f0f0;
+}
+.post-content #linear-eg-plot svg { width: 100%; max-width: 600px; }
 .post-content .language-tag { color: white; }
 .post-content table.normal :is(th, td) {
     color: var(--article-ink);
