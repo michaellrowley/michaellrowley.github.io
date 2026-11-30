@@ -392,6 +392,7 @@
             if (!language || !Object.hasOwn(keywords, language)) continue;
             const comments = language === 'assembly' || language.startsWith('dns') ? ';[^\\n]*|' : '';
             const tokens = new RegExp(`(?<comment>${comments}\\/\\/[^\\n]*)|(?<literal>"[^"\\n]*"|\\$[A-Z_]+|#?-?\\b(?:0x[\\da-f]+|\\d+)\\b)|(?<keyword>\\b(?:${keywords[language]})\\b)`, 'gi');
+            const usesHtmlLineBreaks = Boolean(block.querySelector('code br'));
             for (const code of block.querySelectorAll('code')) {
                 const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
                 const nodes = [];
@@ -399,6 +400,10 @@
                     if (walker.currentNode.parentElement.closest('code') === code) nodes.push(walker.currentNode);
                 }
                 for (const node of nodes) {
+                    if (usesHtmlLineBreaks) {
+                        // Explicit breaks already define the lines; strip only HTML source indentation.
+                        node.data = node.data.replace(/[ \t]*\r?\n[ \t\r\n]*/g, '');
+                    }
                     const text = node.data;
                     const fragment = document.createDocumentFragment();
                     let end = 0;

@@ -1392,6 +1392,11 @@ body.post-page::before, .post-kicker, .post-progress-rail,
 .post-content .block-code .syntax-literal { color: #155e9a !important; }
 .post-content .block-code .syntax-comment { color: #48634b !important; }
 .post-content .block-code { max-height: 22rem; }
+.post-content .flex-grid:has(.block-code > code br) {
+    display: flex;
+    flex-direction: column;
+}
+.post-content .flex-grid:has(.block-code > code br) > br { display: none; }
 .post-content .gist, .post-content .gist * {
     background: #f5f5f5 !important;
     color: var(--article-ink) !important;
