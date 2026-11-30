@@ -166,6 +166,15 @@
         while (index < lines.length) {
             const line = lines[index];
             const trimmed = line.trim();
+            if (trimmed === '\\texttt{') {
+                flushParagraph();
+                const end = lines.findIndex((entry, position) => position > index && entry.trim() === '}');
+                if (end === -1) throw new Error('Unclosed multiline code block.');
+                const code = lines.slice(index + 1, end).join('\n').replace(/\\([&%#_{}$])/g, '$1');
+                output.push(`<pre class="code block-code"><code>${escapeHtml(code)}</code></pre>`);
+                index = end + 1;
+                continue;
+            }
             if (trimmed === '<!-- OBSERVABLE START -->') {
                 flushParagraph();
                 const end = lines.findIndex((entry, position) => position > index && entry.trim() === '<!-- OBSERVABLE END -->');
