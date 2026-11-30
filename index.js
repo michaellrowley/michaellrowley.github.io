@@ -19,6 +19,7 @@ document.querySelectorAll('[data-nda]').forEach((card) => {
 
 const filterButtons = document.querySelectorAll('[data-filter]');
 const projectGroups = document.querySelectorAll('.project-group');
+const projectList = document.querySelector('.project-list');
 
 filterButtons.forEach((button) => {
     button.addEventListener('click', () => {
@@ -39,6 +40,7 @@ filterButtons.forEach((button) => {
                 requestAnimationFrame(() => group.classList.add('is-visible'));
             }
         });
+        projectList.scrollTop = 0;
     });
 });
 
@@ -55,33 +57,6 @@ if (reducedMotion || !('IntersectionObserver' in window)) {
         });
     }, { threshold: 0.12, rootMargin: '0px 0px -35px' });
     revealItems.forEach((item) => revealObserver.observe(item));
-}
-
-const kernelDiagram = document.querySelector('.kernel-diagram');
-if (kernelDiagram && !reducedMotion) {
-    const stack = kernelDiagram.querySelector('.kernel-stack');
-    const layers = kernelDiagram.querySelectorAll('.kernel-layer');
-    const hero = document.querySelector('.hero');
-    let frame = 0;
-
-    const updateKernelDiagram = () => {
-        frame = 0;
-        const scrollStart = hero ? hero.offsetTop : 0;
-        const progress = Math.min(1, Math.max(0, (window.scrollY - scrollStart) / (window.innerHeight * 0.95)));
-        stack.style.setProperty('--diagram-turn', `${progress * 43.2}deg`);
-        stack.style.setProperty('--diagram-scale', `${0.84 + progress * 0.05}`);
-        layers.forEach((layer, index) => {
-            layer.style.setProperty('--layer-z', `${index * 12 + progress * index * 27}px`);
-        });
-    };
-
-    const requestKernelUpdate = () => {
-        if (!frame) frame = window.requestAnimationFrame(updateKernelDiagram);
-    };
-
-    window.addEventListener('scroll', requestKernelUpdate, { passive: true });
-    window.addEventListener('resize', requestKernelUpdate);
-    updateKernelDiagram();
 }
 
 const year = document.getElementById('year');

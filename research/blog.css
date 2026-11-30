@@ -1335,3 +1335,77 @@ body.post-page::before {
         display: none;
     }
 }
+
+html {
+    overflow: auto;
+    background: #e8e8e8;
+}
+
+::-webkit-scrollbar { width: auto; background: revert; }
+
+body, body.post-page {
+    --article-bg: #fff;
+    --article-ink: #202020;
+    --article-muted: #505050;
+    --article-lime: #003e9b;
+    --article-cyan: #003e9b;
+    --article-line: #b8b8b8;
+    max-width: 120ch;
+    min-height: calc(100vh - 2rem);
+    box-sizing: border-box;
+    margin: 1rem auto;
+    padding: 1rem;
+    border: 1px solid var(--article-line);
+    background: var(--article-bg);
+    color: var(--article-ink);
+    font: 15px/1.6 Consolas, "Lucida Console", ui-monospace, monospace;
+    animation: none;
+    overflow-wrap: anywhere;
+}
+
+body.post-page::before, .post-kicker, .post-progress-rail,
+.post-footer, #scroll-tab { display: none; }
+
+.post-shell, .post-layout, .post-content { width: 100%; max-width: none; }
+.post-hero { padding: 0 0 1rem; }
+.post-back, .home-tag { position: static; opacity: 1; }
+.back-arrow { display: none; }
+.post-layout { padding-top: 1rem; }
+
+h1, h2, h3, h4, h5, p, i, li, li span, a, .date-line, .home-tag,
+.post-back, .post-hero h1, .post-content :is(h2, h3, h4, h5, p, li, a),
+table.normal :is(th, td) {
+    color: inherit;
+    font-family: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+h1, .post-hero h1 {
+    font-size: 1.4rem;
+    font-weight: bold;
+    line-height: 1.35;
+    text-align: left;
+}
+
+h2, h3, h4, h5, .post-content :is(h2, h3, h4, h5) {
+    font-size: 1.1rem;
+    line-height: 1.35;
+}
+
+p, i, li, .post-content :is(p, li) { font-size: 1rem; font-weight: normal; }
+a, .post-content a, .post-back { color: var(--article-lime); text-decoration: underline; }
+em { text-shadow: none; }
+.post-subtitle { font-family: inherit !important; font-size: 1rem !important; }
+.post-content h2 { margin-top: 2rem; }
+.post-toc { margin-bottom: 1.5rem; }
+hr, .post-content hr { background: var(--article-line); }
+img, video { box-sizing: border-box; max-width: 100%; border-color: var(--article-line); }
+.block-code, .gist, video, .post-content .bft-visual { box-shadow: none; }
+
+::selection { color: white; background: #0054a6; }
+:focus-visible { outline: 2px solid #0054a6; outline-offset: 3px; }
+
+@media (max-width: 120ch) {
+    body, body.post-page { min-height: 100vh; margin: 0; border: 0; }
+}
