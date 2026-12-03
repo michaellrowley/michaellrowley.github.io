@@ -1405,7 +1405,9 @@ body.post-page::before, .post-kicker, .post-progress-rail,
 .post-content .gist :is(.pl-s, .pl-pds, .pl-c1) { color: #155e9a !important; }
 .post-content .gist .pl-c { color: #48634b !important; }
 .post-content .gist a { color: var(--article-lime) !important; }
-.post-content .bft-visual, .post-content img { background: #f5f5f5 !important; }
+.post-content img { background: #f5f5f5 !important; }
+.post-content .bft-visual img { background: #252940 !important; }
+.post-content .bft-visual figcaption { color: #d0dad4 !important; }
 .post-content #linear-eg-plot {
     min-height: 0;
     background: #f5f5f5;
